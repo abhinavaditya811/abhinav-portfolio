@@ -81,7 +81,7 @@ I **thrive** at the intersection of AI, data engineering, and product developmen
 
 
 ## 📬 Let's Connect
-* **Email:** [aditya.ab@northeastern.edu](mailto:aditya.ab@northeastern.edu)
+* **Email:** [abhinaveeb@gmail.com](mailto:abhinaveeb@gmail.com)
 * **LinkedIn:** [linkedin.com/in/abhinavaditya811/](https://www.linkedin.com/in/abhinavaditya811/)
 * **Portfolio:** [1abhinavaditya.vercel.app](https://1abhinavaditya.vercel.app/)
 

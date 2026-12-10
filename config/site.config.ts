@@ -24,14 +24,6 @@ export const siteConfig = {
   icons: {
     favicon: "/favicon.ico",
   },
-
-  // Enable/disable features
-  features: {
-    // Enable blog section
-    blogs: true,
-    // Enable neighbor links (links to friend's websites)
-    neighborLinks: false,
-  },
 };
 
 export type SiteConfig = typeof siteConfig;

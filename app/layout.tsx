@@ -5,7 +5,6 @@ import './globals.css';
 
 import Script from 'next/script';
 
-import { LanguageProvider } from '@/contexts/LanguageContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { PersonaProvider } from '@/contexts/PersonaContext';
 import { siteConfig } from '@/config';
@@ -91,9 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
         <ThemeProvider>
-          <LanguageProvider>
-            <PersonaProvider>{children}</PersonaProvider>
-          </LanguageProvider>
+          <PersonaProvider>{children}</PersonaProvider>
         </ThemeProvider>
       </body>
     </html>

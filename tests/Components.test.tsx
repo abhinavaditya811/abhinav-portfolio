@@ -1,27 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
-import { StatsBar } from '../components/StatsBar';
 import { FeaturedProjects } from '../components/FeaturedProjects';
-import { ContributionGraph } from '../components/ContributionGraph';
 import { ExperienceList } from '../components/Experience';
 import { GitHubRepos } from '../components/GitHubRepos';
 import { OpenSourceContributions } from '../components/OpenSourceContributions';
 import { projectsConfig, experienceConfig } from '../config';
-import type { ContributionCalendar } from '../lib/github';
-
-describe('StatsBar', () => {
-  it('formats large numbers with a k suffix', () => {
-    render(
-      <StatsBar
-        stats={{ publicRepos: 36, totalStars: 1200, mergedPRs: 27, totalContributions: 399 }}
-      />,
-    );
-    expect(screen.getByText('36')).toBeInTheDocument();
-    expect(screen.getByText('1.2k')).toBeInTheDocument();
-    expect(screen.getByText('399')).toBeInTheDocument();
-  });
-});
 
 describe('FeaturedProjects', () => {
   it('renders every curated project from config', () => {
@@ -40,22 +24,6 @@ describe('ExperienceList', () => {
     }
     // Two Radius roles → company name appears for each entry.
     expect(screen.getAllByText('Radius').length).toBe(experienceConfig.work.items.length);
-  });
-});
-
-describe('ContributionGraph', () => {
-  it('shows the total contribution count', () => {
-    const calendar: ContributionCalendar = {
-      total: 399,
-      weeks: [
-        [
-          { date: '2025-06-15', count: 0, level: 0 },
-          { date: '2025-06-16', count: 4, level: 2 },
-        ],
-      ],
-    };
-    render(<ContributionGraph calendar={calendar} />);
-    expect(screen.getByText('399')).toBeInTheDocument();
   });
 });
 

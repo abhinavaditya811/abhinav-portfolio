@@ -21,14 +21,14 @@ export const profileConfig = {
   githubUsername: "abhinavaditya811",
 
   // Résumé (place file in /public)
-  resume: "/Abhinav_Aditya_Resume.pdf",
+  resume: "/Resume_Abhinav_Aditya.pdf",
 
   // Profile image (place file in /public)
   profileImage: "/me.jpeg",
 
   // Social links (leave empty string to hide)
   social: {
-    email: "aditya.ab@northeastern.edu",
+    email: "abhinaveeb@gmail.com",
     linkedin: "https://www.linkedin.com/in/abhinavaditya811/",
     github: "https://github.com/abhinavaditya811",
     twitter: "https://x.com/abhinaveeb",

@@ -12,7 +12,7 @@ export const siteConfig = {
     description:
       "Data & AI Engineer building AI systems at scale - LLM pipelines, MLOps, and full-stack ML.",
     author: "Abhinav Aditya",
-    siteUrl: "https://1abhinavaditya.com",
+    siteUrl: "https://1abhinavaditya.vercel.app",
     locale: "en_US",
     twitterHandle: "@abhinaveeb",
   },

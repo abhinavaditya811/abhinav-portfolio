@@ -1,0 +1,23 @@
+{
+  "slug": "coo",
+  "repo": "abhinavaditya811/coo",
+  "title": "Coo - text your Mac home",
+  "tagline": "Send a plain-language request from your phone and your Mac carries it out safely.",
+  "summary": [
+    "Coo is a small kernel that turns a natural-language request into an ordered plan of pre-defined capabilities, runs the AppleScript or shell behind each one, and returns the result over HTTP. The model never writes code: it only picks capabilities and fills in their parameters, so there is no script-injection surface.",
+    "It runs as two halves. The edge is the always-on front door that handles auth, confirmations, request history and a dashboard. The node is the Mac half that resolves a request into a plan and executes one step at a time. Both run on the Mac by default, and the edge can move to a VPS so a request still gets an honest answer while the Mac is asleep.",
+    "The intent step is provider-agnostic: a local model through llama.cpp or Ollama, or Claude with native tool calling. If the provider is unreachable, the resolver falls back to a structured command syntax, so execution is never blocked."
+  ],
+  "highlights": [
+    "Capability registry with injection-safe executors split by domain: apps, media, messaging and system.",
+    "JSON-schema structured output keeps even a 7B local Qwen model constrained to a valid capability call.",
+    "Edge/node split with token auth on each hop, pending confirmations and a degraded reply when the Mac is unreachable.",
+    "No-LLM fallback: structured commands like open_app app_name=Safari work without any model.",
+    "launchd and systemd installers keep the Mac and VPS halves running."
+  ],
+  "tech": ["Python", "AppleScript", "llama.cpp", "Ollama", "Claude API", "macOS"],
+  "status": "active",
+  "demo": null,
+  "overrides": {},
+  "source": { "fingerprint": "seed", "syncedAt": "2026-12-10T00:00:00.000Z" }
+}

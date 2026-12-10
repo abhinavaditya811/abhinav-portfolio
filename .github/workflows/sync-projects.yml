@@ -1,0 +1,124 @@
+name: Sync project pages
+
+# Weekly: regenerate content/projects/*.json from GitHub, verify the site still
+# builds, open a PR, merge it, and email a summary. Vercel deploys the merge.
+
+on:
+  schedule:
+    - cron: '0 13 * * 1' # Mondays 13:00 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Regenerate every page even if its repo is unchanged
+        type: boolean
+        default: false
+  # Lets a project repo trigger a sync on push (needs a token there; optional).
+  repository_dispatch:
+    types: [project-updated]
+
+concurrency:
+  group: sync-projects
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      REPORT_PATH: ${{ github.workspace }}/../sync-report.md
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sync pages from GitHub
+        id: sync
+        run: npx tsx scripts/sync-projects.ts ${{ inputs.force && '--force' || '' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ secrets.GH_READ_TOKEN || github.token }}
+
+      - name: Ensure a report exists
+        if: always()
+        run: |
+          [ -f "$REPORT_PATH" ] || printf 'The sync crashed before writing a report.\n\nRun log: %s/%s/actions/runs/%s\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$REPORT_PATH"
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if git status --porcelain content/projects | grep -q .; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # PRs opened with GITHUB_TOKEN don't trigger the CI workflow, so the
+      # same checks run here before anything is merged.
+      - name: Verify the site still builds
+        if: steps.diff.outputs.has_changes == 'true'
+        run: |
+          npm run typecheck
+          npm test -- --run
+          npm run build
+
+      - name: Open and merge PR
+        id: pr
+        if: steps.diff.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="sync/projects-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add content/projects
+          git commit -m "Sync project pages from GitHub"
+          git push origin "$branch"
+          url=$(gh pr create --base main --head "$branch" \
+            --title "Sync project pages ($(date -u +%Y-%m-%d))" \
+            --body-file "$REPORT_PATH")
+          gh pr merge "$url" --squash --delete-branch
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf '\nMerged in %s - Vercel deploys it in a minute or two.\n' "$url" >> "$REPORT_PATH"
+
+      - name: Email summary
+        if: steps.pr.outputs.url != ''
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: Portfolio bot <${{ secrets.MAIL_USERNAME }}>
+          to: ${{ secrets.MAIL_TO }}
+          subject: >-
+            Portfolio: project pages updated${{ steps.sync.outputs.errors != '0' && ' (with errors)' || '' }}
+          body: file://${{ env.REPORT_PATH }}
+          html_body: file://${{ env.REPORT_PATH }}
+          convert_markdown: true
+
+      - name: Email errors (nothing merged)
+        if: always() && steps.pr.outputs.url == '' && (failure() || steps.sync.outputs.errors != '0')
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: Portfolio bot <${{ secrets.MAIL_USERNAME }}>
+          to: ${{ secrets.MAIL_TO }}
+          subject: 'Portfolio: project sync needs attention'
+          body: file://${{ env.REPORT_PATH }}
+          html_body: file://${{ env.REPORT_PATH }}
+          convert_markdown: true

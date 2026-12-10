@@ -1,5 +1,6 @@
 import { experienceConfig, projectsConfig, interestsConfig } from '@/config';
 import { getGitHubData } from '@/lib/github';
+import { getProjects } from '@/lib/projects';
 
 import { Nav } from '@/components/Nav';
 import { DotRail } from '@/components/DotRail';
@@ -17,6 +18,7 @@ import { Footer } from '@/components/Footer';
 
 export default async function Home() {
   const gh = await getGitHubData();
+  const pages = getProjects();
 
   return (
     <div className="min-h-screen bg-bg text-text selection:bg-accent selection:text-bg">
@@ -41,7 +43,7 @@ export default async function Home() {
         </Section>
 
         <Section id="projects" index="04" title={projectsConfig.title}>
-          <FeaturedProjects />
+          <FeaturedProjects pages={pages} />
         </Section>
 
         {gh.repos.length > 0 && (

@@ -16,6 +16,8 @@ export interface ProjectItem {
   ongoing?: boolean;
   // Optional accolade line (award, venue, etc.)
   badge?: string;
+  // Slug of a page in content/projects - the card links to /<slug> instead of url
+  slug?: string;
 }
 
 export const projectsConfig = {
@@ -24,6 +26,7 @@ export const projectsConfig = {
     {
       name: "Settl - Autonomous AI Invoice Recovery",
       url: "https://github.com/abhinavaditya811/settl",
+      slug: "settl",
       description:
         "A multi-agent system that autonomously recovers unpaid invoices - a 5-stage pipeline on GCP Vertex AI Agent Builder with Gemini 3 Pro. Shipped the deterministic strategy agent and compliance gate (28 passing tests), with a source-agnostic ingestion layer and a full decision audit trail.",
       tech: ["Vertex AI", "Gemini 3 Pro", "Multi-Agent", "GCP"],

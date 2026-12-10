@@ -1,0 +1,23 @@
+{
+  "slug": "settl",
+  "repo": "abhinavaditya811/settl",
+  "title": "Settl - autonomous invoice recovery",
+  "tagline": "An AI agent that gets freelancers and small businesses paid by chasing overdue invoices.",
+  "summary": [
+    "Settl is an outreach and recovery engine. For each overdue invoice it decides timing, tone and channel, drafts the message in the business's own voice, clears a hard compliance gate, sends, and reconciles the outcome. Collections is the first domain; grant outreach is on the roadmap.",
+    "Every source (CSV, Stripe, fixtures) is normalized at the edge by an adapter into one canonical Invoice shape, and no agent ever reads a raw invoice. Derived fields such as days overdue are recomputed instead of trusted from the source. Adding a new source means writing one adapter; the orchestrator, strategy, drafting and compliance logic never special-case it.",
+    "The decision core is deterministic and runs offline. The strategy agent applies six numbered rules (skip, hold, review or chase), and the compliance gate is plain code, not an LLM: it is the only component that can clear a message to send. Every decision and its reasoning goes to an execution log that serves as the audit trail. The drafting agent and live sending are still to come."
+  ],
+  "highlights": [
+    "Deterministic strategy agent: the six policy rules are the strategy, wrapped by a thin agent that logs every decision.",
+    "Compliance gate implemented as one function per rule, returning PASS or ESCALATE to a human.",
+    "Source-agnostic ingestion with validation and quarantine for unreadable invoices.",
+    "Full decision audit trail through an execution log, with a local stand-in for Vertex AI Agent Engine.",
+    "Synthetic dataset of 25 edge-case invoices and a 28-test suite, plus a multi-view customer dashboard."
+  ],
+  "tech": ["Python", "Gemini 3 Pro", "Vertex AI", "Multi-Agent", "GCP"],
+  "status": "active",
+  "demo": "https://settlnow.vercel.app",
+  "overrides": {},
+  "source": { "fingerprint": "seed", "syncedAt": "2026-12-10T00:00:00.000Z" }
+}

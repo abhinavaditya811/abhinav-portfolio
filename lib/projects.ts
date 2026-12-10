@@ -4,7 +4,8 @@
  * Each file in content/projects/<slug>.json becomes a page at /<slug>.
  * The weekly sync job (scripts/sync-projects.ts) rewrites the generated fields
  * from the repo's README / releases / metadata. The `overrides` block is
- * hand-edited and never touched by the job - anything set there wins.
+ * hand-edited and never touched by the job - anything set there wins. `notes`
+ * are hand-written facts the job must use when it rewrites the page.
  */
 
 import fs from 'node:fs';
@@ -25,6 +26,11 @@ export interface ProjectFile extends ProjectContent {
   /** owner/name on GitHub. */
   repo: string;
   demo?: string | null;
+  /**
+   * Hand-written facts (e.g. from your resume) the sync job hands to Claude as
+   * authoritative, so pages can state things the README doesn't. Never rewritten.
+   */
+  notes?: string[];
   /** Hand-written values that take precedence over generated ones. */
   overrides?: Partial<ProjectContent> & { demo?: string | null; hidden?: boolean };
   source?: { fingerprint: string; syncedAt: string };

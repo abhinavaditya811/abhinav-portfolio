@@ -131,7 +131,7 @@ const PageSchema = z.object({
 
 const SYSTEM = `You write project pages for a software engineer's portfolio site. Each page is read by recruiters and engineers deciding whether the work is real and interesting.
 
-Write only from the repository material you are given. Do not invent metrics, users, customers, awards, team sizes, or results; if the material states a number, you may use it, otherwise describe what the system does and how. Where the README marks something as planned or not built, say it is planned, never that it exists.
+Write only from the material you are given: the repository data and any facts from the project's author. Do not invent metrics, users, customers, awards, team sizes, or results; if the material states a number, you may use it, otherwise describe what the system does and how. Where the README marks something as planned or not built, say it is planned, never that it exists.
 
 Fields:
 - title: the project's name, optionally followed by " - " and a 2-5 word descriptor.
@@ -147,8 +147,14 @@ Plain, confident, technical prose. No marketing adjectives, no emoji, no markdow
 let client: Anthropic | undefined;
 const HAS_KEY = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 
-async function writePage(s: RepoSnapshot): Promise<z.infer<typeof PageSchema>> {
+async function writePage(
+  s: RepoSnapshot,
+  notes: string[] = [],
+): Promise<z.infer<typeof PageSchema>> {
   const material = [
+    notes.length
+      ? `Facts from the project's author (authoritative and current; prefer them over the README where they differ):\n${notes.map((n) => `- ${n}`).join('\n')}`
+      : '',
     `Repository: ${s.repo.full_name}`,
     `Description: ${s.repo.description ?? '(none)'}`,
     `Primary language: ${s.repo.language ?? 'unknown'}`,
@@ -159,7 +165,9 @@ async function writePage(s: RepoSnapshot): Promise<z.infer<typeof PageSchema>> {
     s.release ? `Latest release: ${s.release.tag_name} ${s.release.name ?? ''}\n${s.release.body ?? ''}` : 'Latest release: (none)',
     `Recent commit messages (newest first):\n${s.commits.map((c) => `- ${c}`).join('\n') || '(none)'}`,
     `README${s.readmeTruncated ? ` (first ${README_CHAR_CAP} characters of a longer file)` : ''}:\n<readme>\n${s.readme || '(no README)'}\n</readme>`,
-  ].join('\n\n');
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   client ??= new Anthropic();
   const response = await client.beta.messages.parse({
@@ -230,7 +238,7 @@ async function main() {
       }
 
       console.log(`→ ${slug}: generating from ${repo}`);
-      const page = await writePage(snap);
+      const page = await writePage(snap, file?.notes);
       if (snap.repo.archived) page.status = 'archived';
 
       const homepage = snap.repo.homepage?.trim() || null;
@@ -239,6 +247,7 @@ async function main() {
         repo: snap.repo.full_name,
         ...page,
         demo: homepage && !homepage.startsWith(SITE) ? homepage : null,
+        ...(file?.notes?.length ? { notes: file.notes } : {}),
         overrides: file?.overrides ?? {},
         source: { fingerprint: snap.fingerprint, syncedAt: new Date().toISOString() },
       };

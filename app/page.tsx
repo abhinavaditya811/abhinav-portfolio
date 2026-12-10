@@ -9,7 +9,7 @@ import { Section } from '@/components/Section';
 import { ExperienceList } from '@/components/Experience';
 import { Skills } from '@/components/Skills';
 import { FeaturedProjects } from '@/components/FeaturedProjects';
-import { GitHubRepos } from '@/components/GitHubRepos';
+import { GitHubActivity } from '@/components/GitHubActivity';
 import { OpenSourceContributions } from '@/components/OpenSourceContributions';
 import { Interests } from '@/components/Interests';
 import { Testimonials } from '@/components/Testimonials';
@@ -19,6 +19,9 @@ import { Footer } from '@/components/Footer';
 export default async function Home() {
   const gh = await getGitHubData();
   const pages = getProjects();
+  // Your own projects aren't open-source contributions, even under another org.
+  const projectRepos = new Set(pages.map((p) => p.repo.toLowerCase()));
+  const openSource = gh.openSource.filter((c) => !projectRepos.has(c.repo.toLowerCase()));
 
   return (
     <div className="min-h-screen bg-bg text-text selection:bg-accent selection:text-bg">
@@ -46,15 +49,20 @@ export default async function Home() {
           <FeaturedProjects pages={pages} />
         </Section>
 
-        {gh.repos.length > 0 && (
-          <Section id="github" index="05" title="From GitHub">
-            <GitHubRepos repos={gh.repos} />
+        {(gh.activity.repos.length > 0 || gh.activity.calendar) && (
+          <Section id="github" index="05" title="Currently Building">
+            <GitHubActivity
+              activity={gh.activity}
+              projects={Object.fromEntries(
+                pages.map((p) => [p.repo.toLowerCase(), { slug: p.slug, tagline: p.tagline }]),
+              )}
+            />
           </Section>
         )}
 
-        {gh.openSource.length > 0 && (
+        {openSource.length > 0 && (
           <Section id="open-source" index="06" title="Open Source">
-            <OpenSourceContributions contributions={gh.openSource} />
+            <OpenSourceContributions contributions={openSource} />
           </Section>
         )}
 

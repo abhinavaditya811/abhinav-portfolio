@@ -44,17 +44,19 @@ describe('project content', () => {
 });
 
 describe('FeaturedProjects with pages', () => {
-  it('links a featured card to its page and lists the other pages', () => {
+  it('links featured cards to their pages and lists the other pages', () => {
     render(
       <FeaturedProjects
         pages={[
           { slug: 'settl', title: 'Settl', tagline: 'invoices' },
           { slug: 'coo', title: 'Coo', tagline: 'text your mac' },
+          { slug: 'side', title: 'Side', tagline: 'a side project' },
         ]}
       />,
     );
-    expect(screen.getByText(/Settl - Autonomous/).closest('a')).toHaveAttribute('href', '/settl');
-    expect(screen.getByText('/coo').closest('a')).toHaveAttribute('href', '/coo');
+    expect(screen.getByText(/^Settl - /).closest('a')).toHaveAttribute('href', '/settl');
+    expect(screen.getByText(/^Coo - /).closest('a')).toHaveAttribute('href', '/coo');
+    expect(screen.getByText('/side').closest('a')).toHaveAttribute('href', '/side');
     expect(screen.queryByText('/settl')).toBeNull();
   });
 });

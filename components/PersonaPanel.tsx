@@ -15,7 +15,7 @@ const CONTENT: Record<
 > = {
   recruiter: {
     summary:
-      'Outcomes first. MS in Data Analytics Engineering at Northeastern, two years shipping AI & infrastructure at Radius - graduated Apr 2026 and open to full-time AI/ML & data roles.',
+      'Outcomes first. SDE II at Asset Analytix building on-prem AI agents, after two years shipping AI & infrastructure at Radius. MS in Data Analytics Engineering, Northeastern (Apr 2026) - open to full-time AI/ML & data roles.',
     highlights: [
       '19% sign-up lift',
       '57% faster builds',
@@ -25,10 +25,10 @@ const CONTENT: Record<
   },
   engineer: {
     summary:
-      'I build multi-agent LLM systems and pipelines, plus the MLOps to run them in production - Vertex AI, Gemini 3 Pro, Pinecone, Airflow, and Kubernetes with drift-triggered retraining.',
+      'I build agentic LLM systems and the pipelines and MLOps behind them - local agents with tool calling and text-to-SQL on Qwen and Ollama, Gemini multi-agent pipelines, Pinecone RAG, and Airflow + Kubernetes with drift-triggered retraining.',
     highlights: [
-      'Multi-agent + RAG',
-      'Vertex AI · Gemini 3 Pro',
+      'Multi-agent · tool calling',
+      'Local LLMs · Qwen · Ollama',
       'Airflow · K8s · drift retraining',
       'Python · TypeScript · SQL',
     ],
@@ -41,6 +41,7 @@ function MachineView() {
     name: profileConfig.name.full,
     role: profileConfig.role,
     location: profileConfig.location,
+    current: 'Software Development Engineer II, Asset Analytix',
     open_to: 'full-time AI/ML & data engineering roles',
     graduating: '2026-04',
     education: 'MS Data Analytics Engineering, Northeastern University',

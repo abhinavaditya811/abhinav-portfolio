@@ -11,13 +11,28 @@
   "highlights": [
     "Capability registry with injection-safe executors split by domain: apps, media, messaging and system.",
     "JSON-schema structured output keeps even a 7B local Qwen model constrained to a valid capability call.",
-    "Edge/node split with token auth on each hop, pending confirmations and a degraded reply when the Mac is unreachable.",
+    "Edge/node split with Tailscale-only binding, separate tokens per hop, pending confirmations, and an honest \"nothing was run\" reply when the Mac is offline.",
     "No-LLM fallback: structured commands like open_app app_name=Safari work without any model.",
     "launchd and systemd installers keep the Mac and VPS halves running."
   ],
-  "tech": ["Python", "AppleScript", "llama.cpp", "Ollama", "Claude API", "macOS"],
+  "tech": [
+    "Python",
+    "AppleScript",
+    "llama.cpp",
+    "Ollama",
+    "Claude API",
+    "macOS"
+  ],
   "status": "active",
   "demo": null,
+  "notes": [
+    "Started August 2026; ongoing.",
+    "Turns texted (SMS) requests into actions on the author's Mac: a Python kernel, AppleScript executors, and JSON-schema structured outputs from Qwen via llama.cpp, so the LLM picks actions but never writes code.",
+    "Split into an always-on edge node (auth, confirmations) and a Mac executor, with Tailscale-only binding and separate tokens; when the Mac is offline it reports that nothing was run."
+  ],
   "overrides": {},
-  "source": { "fingerprint": "seed", "syncedAt": "2026-12-10T00:00:00.000Z" }
+  "source": {
+    "fingerprint": "seed",
+    "syncedAt": "2026-12-10T00:00:00.000Z"
+  }
 }

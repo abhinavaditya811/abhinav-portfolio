@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 
 import { FeaturedProjects } from '../components/FeaturedProjects';
 import { ExperienceList } from '../components/Experience';
-import { GitHubRepos } from '../components/GitHubRepos';
+import { GitHubActivity } from '../components/GitHubActivity';
 import { OpenSourceContributions } from '../components/OpenSourceContributions';
 import { projectsConfig, experienceConfig } from '../config';
 
@@ -22,36 +22,63 @@ describe('ExperienceList', () => {
     for (const item of experienceConfig.work.items) {
       expect(screen.getByText(item.role)).toBeInTheDocument();
     }
-    // Two Radius roles → company name appears for each entry.
-    expect(screen.getAllByText('Radius').length).toBe(experienceConfig.work.items.length);
+    // Each Radius role shows the company name on its own entry.
+    const radiusRoles = experienceConfig.work.items.filter((i) => i.name === 'Radius').length;
+    expect(screen.getAllByText('Radius').length).toBe(radiusRoles);
   });
 });
 
-describe('GitHubRepos', () => {
-  it('renders repo cards with stars', () => {
+describe('GitHubActivity', () => {
+  const activity = {
+    windowDays: 7 as const,
+    repos: [
+      {
+        repo: 'abhinavaditya811/coo',
+        name: 'coo',
+        url: 'https://github.com/abhinavaditya811/coo',
+        description: null,
+        language: 'Python',
+        commits: 12,
+        prs: 1,
+        lastMessage: 'Add Tailscale-only binding',
+        lastActiveAt: new Date().toISOString(),
+      },
+      {
+        repo: 'someone/other',
+        name: 'other',
+        url: 'https://github.com/someone/other',
+        description: 'Other repo',
+        language: 'Go',
+        commits: 1,
+        prs: 0,
+        lastMessage: null,
+        lastActiveAt: new Date().toISOString(),
+      },
+    ],
+    calendar: {
+      total: 5,
+      weeks: [[{ date: '2026-12-06', count: 0 }, { date: '2026-12-07', count: 5 }]],
+    },
+  };
+
+  it('links repos with a project page internally and others to GitHub', () => {
     render(
-      <GitHubRepos
-        repos={[
-          {
-            name: 'CiteConnect',
-            description: 'Semantic search',
-            url: 'https://github.com/x/CiteConnect',
-            language: 'Python',
-            stars: 128,
-            forks: 4,
-            updatedAt: '2025-01-01',
-            topics: ['showcase'],
-          },
-        ]}
+      <GitHubActivity
+        activity={activity}
+        projects={{ 'abhinavaditya811/coo': { slug: 'coo', tagline: 'Text your Mac home' } }}
       />,
     );
-    expect(screen.getByText('CiteConnect')).toBeInTheDocument();
-    expect(screen.getByText('128')).toBeInTheDocument();
+    expect(screen.getByText('/coo').closest('a')).toHaveAttribute('href', '/coo');
+    expect(screen.getByText('Text your Mac home')).toBeInTheDocument();
+    expect(screen.getByText('12 commits')).toBeInTheDocument();
+    expect(screen.getByText('other').closest('a')).toHaveAttribute('href', 'https://github.com/someone/other');
+    expect(screen.getByText(/this week/)).toBeInTheDocument();
   });
 
-  it('renders nothing when there are no repos', () => {
-    const { container } = render(<GitHubRepos repos={[]} />);
-    expect(container).toBeEmptyDOMElement();
+  it('labels the heatmap with the contribution total', () => {
+    render(<GitHubActivity activity={activity} />);
+    expect(screen.getByRole('img', { name: /5 GitHub contributions/ })).toBeInTheDocument();
+    expect(screen.getByTitle('Dec 7: 5 contributions')).toBeInTheDocument();
   });
 });
 
